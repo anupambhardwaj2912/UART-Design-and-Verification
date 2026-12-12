@@ -1,0 +1,1 @@
+Project scaffold created. RTL modules, Cocotb tests, simulation results, and CI execution are intentionally not marked complete. They will be implemented and verified step by step during the learning project.

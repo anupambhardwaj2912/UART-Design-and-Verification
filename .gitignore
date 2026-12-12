@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Simulation outputs
+sim_build/
+results.xml
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+*.vvp
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
