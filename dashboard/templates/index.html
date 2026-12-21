@@ -1,0 +1,647 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UART Verification Studio</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+<div class="app">
+
+    <!-- HEADER -->
+    <header class="topbar">
+        <div>
+            <div class="brand">UART<span>LAB</span></div>
+            <p class="subtitle">RTL DESIGN & VERIFICATION ENVIRONMENT</p>
+        </div>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            LOCAL SIMULATION
+        </div>
+    </header>
+
+    <main>
+
+        <!-- HERO -->
+        <section class="hero">
+            <div>
+                <p class="eyebrow">VERIFICATION ENVIRONMENT</p>
+                <h1>UART Verification Studio</h1>
+                <p class="description">
+                    Configure, simulate, decode and analyze your UART transmitter.
+                </p>
+            </div>
+
+            <button id="runButton" onclick="runSimulation()">
+                ▶ Run Simulation
+            </button>
+        </section>
+
+        <!-- FEATURE OVERVIEW -->
+        <section class="feature-grid" aria-label="Verification studio features">
+
+            <a class="feature-card active" href="#waveformPanel">
+                <span class="feature-icon green">⌁</span>
+                <strong>Live waveform</strong>
+                <small>Digital signal visualization</small>
+                <span class="feature-state">AVAILABLE</span>
+            </a>
+
+            <a class="feature-card active" href="#decoderPanel">
+                <span class="feature-icon blue">⌕</span>
+                <strong>Protocol decoder</strong>
+                <small>Automatic 8N1 frame interpretation</small>
+                <span class="feature-state">AVAILABLE</span>
+            </a>
+
+            <a class="feature-card active" href="#coveragePanel">
+                <span class="feature-icon purple">▥</span>
+                <strong>Coverage analysis</strong>
+                <small>Observed data-pattern and bit coverage</small>
+                <span class="feature-state">AVAILABLE</span>
+            </a>
+
+            <a class="feature-card active" href="#regressionPanel">
+                <span class="feature-icon orange">⟳</span>
+                <strong>Regression testing</strong>
+                <small>Multi-baud and multi-pattern test matrix</small>
+                <span class="feature-state">AVAILABLE</span>
+            </a>
+
+            <div class="feature-card planned">
+                <span class="feature-icon red">⚙</span>
+                <strong>Mutation testing</strong>
+                <small>Measure testbench fault detection</small>
+                <span class="feature-state">NEXT MILESTONE</span>
+            </div>
+
+            <div class="feature-card planned">
+                <span class="feature-icon cyan">▤</span>
+                <strong>Test reports</strong>
+                <small>Exportable verification results</small>
+                <span class="feature-state">PLANNED</span>
+            </div>
+
+        </section>
+
+        <!-- SINGLE SIMULATION CONFIGURATION -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">SIMULATION INPUTS</p>
+                    <h2>UART Configuration</h2>
+                </div>
+
+                <span class="badge neutral">CONFIGURABLE</span>
+            </div>
+
+            <div class="input-grid">
+
+                <div class="field">
+                    <label for="dataByte">DATA BYTE (HEX)</label>
+                    <input
+                        id="dataByte"
+                        type="text"
+                        value="0xA5"
+                        placeholder="0xA5"
+                        maxlength="4"
+                    >
+                    <small>Example: 0x3C</small>
+                </div>
+
+                <div class="field">
+                    <label for="baudRate">BAUD RATE (BPS)</label>
+                    <input
+                        id="baudRate"
+                        type="number"
+                        value="9600"
+                        min="300"
+                        max="1000000"
+                    >
+                    <small>Example: 9600</small>
+                </div>
+
+                <div class="field">
+                    <label for="clockFreq">CLOCK FREQUENCY (HZ)</label>
+                    <input
+                        id="clockFreq"
+                        type="number"
+                        value="50000000"
+                        min="1000000"
+                        max="200000000"
+                    >
+                    <small>Example: 50000000</small>
+                </div>
+
+            </div>
+
+            <div class="config-actions">
+                <button id="runConfigButton" onclick="runSimulation()">
+                    ▶ Execute Simulation
+                </button>
+
+                <span id="configMessage">Ready to simulate.</span>
+            </div>
+
+        </section>
+
+        <!-- CONFIGURATION SUMMARY -->
+        <section class="config-grid">
+
+            <div class="config-card">
+                <span>DESIGN</span>
+                <strong>UART TX</strong>
+            </div>
+
+            <div class="config-card">
+                <span>DATA BYTE</span>
+                <strong id="displayData">0xA5</strong>
+            </div>
+
+            <div class="config-card">
+                <span>CLOCK FREQUENCY</span>
+                <strong id="displayClock">50 MHz</strong>
+            </div>
+
+            <div class="config-card">
+                <span>BAUD RATE</span>
+                <strong id="displayBaud">9600</strong>
+            </div>
+
+        </section>
+
+        <!-- SINGLE SIMULATION STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <span>TOTAL TESTS</span>
+                <h2 id="totalTests">—</h2>
+                <small>Discovered test cases</small>
+            </div>
+
+            <div class="stat-card">
+                <span>PASSED</span>
+                <h2 class="green" id="passedTests">—</h2>
+                <small>Successful tests</small>
+            </div>
+
+            <div class="stat-card">
+                <span>FAILED</span>
+                <h2 class="red" id="failedTests">—</h2>
+                <small>Failed tests</small>
+            </div>
+
+            <div class="stat-card">
+                <span>PASS RATE</span>
+                <h2 id="passRate">—</h2>
+                <small>Based on completed tests</small>
+            </div>
+
+        </section>
+
+        <!-- SINGLE SIMULATION RESULTS -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">TEST EXECUTION</p>
+                    <h2>Verification Results</h2>
+                </div>
+
+                <span id="runStatus" class="badge neutral">NOT RUN</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TEST CASE</th>
+                            <th>TEST SUITE</th>
+                            <th>RESULT</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="resultsTable">
+                        <tr>
+                            <td colspan="3" class="empty">
+                                Run a simulation to see results.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- ================================================= -->
+        <!-- AUTOMATED REGRESSION TESTING -->
+        <!-- ================================================= -->
+
+        <section class="panel" id="regressionPanel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">AUTOMATED VERIFICATION</p>
+                    <h2>Regression Testing</h2>
+                    <p class="description">
+                        Execute a predefined UART configuration matrix
+                        using the existing Cocotb testbench.
+                    </p>
+                </div>
+
+                <span id="regressionStatus" class="badge neutral">
+                    READY
+                </span>
+            </div>
+
+            <!-- CAMPAIGN CONFIGURATION -->
+            <div class="regression-intro">
+
+                <div>
+                    <span class="eyebrow">REGRESSION MATRIX</span>
+                    <h3>5 configurations · 30 expected test executions</h3>
+                    <p class="description">
+                        Every configuration uses a 50 MHz clock and
+                        runs the six existing Cocotb tests.
+                    </p>
+                </div>
+
+                <button
+                    id="regressionButton"
+                    onclick="runRegression()"
+                >
+                    ▶ Run Regression Campaign
+                </button>
+
+            </div>
+
+            <!-- CONFIGURATION MATRIX -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TEST ID</th>
+                            <th>CLOCK</th>
+                            <th>BAUD RATE</th>
+                            <th>DATA BYTE</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="regressionConfigTable">
+
+                        <tr>
+                            <td>R01</td>
+                            <td>50 MHz</td>
+                            <td>9,600 bps</td>
+                            <td>0xA5</td>
+                        </tr>
+
+                        <tr>
+                            <td>R02</td>
+                            <td>50 MHz</td>
+                            <td>19,200 bps</td>
+                            <td>0x3C</td>
+                        </tr>
+
+                        <tr>
+                            <td>R03</td>
+                            <td>50 MHz</td>
+                            <td>38,400 bps</td>
+                            <td>0x55</td>
+                        </tr>
+
+                        <tr>
+                            <td>R04</td>
+                            <td>50 MHz</td>
+                            <td>57,600 bps</td>
+                            <td>0xAA</td>
+                        </tr>
+
+                        <tr>
+                            <td>R05</td>
+                            <td>50 MHz</td>
+                            <td>115,200 bps</td>
+                            <td>0xFF</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CAMPAIGN SUMMARY -->
+            <div class="regression-summary">
+
+                <div class="stat-card">
+                    <span>CONFIGURATIONS</span>
+                    <h2 id="regressionTotal">5</h2>
+                    <small>Campaign configurations</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>CONFIGURATIONS PASSED</span>
+                    <h2 class="green" id="regressionPassed">—</h2>
+                    <small>Successful configurations</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>CONFIGURATIONS FAILED</span>
+                    <h2 class="red" id="regressionFailed">—</h2>
+                    <small>Failed configurations</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>CAMPAIGN DURATION</span>
+                    <h2 id="regressionDuration">—</h2>
+                    <small>Total execution time</small>
+                </div>
+
+            </div>
+
+            <!-- INDIVIDUAL TEST COUNTS -->
+            <div class="regression-summary">
+
+                <div class="config-card">
+                    <span>TOTAL TESTS</span>
+                    <strong id="regressionTests">—</strong>
+                </div>
+
+                <div class="config-card">
+                    <span>PASSED TESTS</span>
+                    <strong id="regressionTestsPassed" class="green">—</strong>
+                </div>
+
+                <div class="config-card">
+                    <span>FAILED TESTS</span>
+                    <strong id="regressionTestsFailed" class="red">—</strong>
+                </div>
+
+                <div class="config-card">
+                    <span>SKIPPED TESTS</span>
+                    <strong id="regressionTestsSkipped">—</strong>
+                </div>
+
+            </div>
+
+            <!-- REGRESSION RESULTS TABLE -->
+            <div class="panel-heading regression-results-heading">
+                <div>
+                    <p class="eyebrow">CAMPAIGN EXECUTION</p>
+                    <h3>Configuration Results</h3>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TEST ID</th>
+                            <th>DATA BYTE</th>
+                            <th>BAUD RATE</th>
+                            <th>PASSED</th>
+                            <th>FAILED</th>
+                            <th>SKIPPED</th>
+                            <th>DURATION</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="regressionTable">
+                        <tr>
+                            <td colspan="8" class="empty">
+                                No regression campaign executed yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CAMPAIGN MESSAGE -->
+            <p
+                id="regressionMessage"
+                class="wave-message"
+                aria-live="polite"
+            >
+                Ready to execute the regression campaign.
+            </p>
+
+        </section>
+
+        <!-- ================================================= -->
+        <!-- WAVEFORM VIEWER -->
+        <!-- ================================================= -->
+
+        <section class="panel" id="waveformPanel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">SIGNAL ANALYSIS</p>
+                    <h2>UART Waveform Viewer</h2>
+                </div>
+
+                <span id="waveStatus" class="badge neutral">
+                    WAITING FOR VCD
+                </span>
+            </div>
+
+            <p class="description">
+                Signal transitions captured from the Icarus Verilog simulation.
+            </p>
+
+            <div class="wave-toolbar">
+                <span>TIME SCALE: ns</span>
+
+                <button
+                    class="secondary-button"
+                    onclick="loadWaveform()"
+                >
+                    ↻ Refresh Waveform
+                </button>
+            </div>
+
+            <div class="wave-container">
+                <canvas id="waveCanvas"></canvas>
+            </div>
+
+            <div id="waveMessage" class="wave-message">
+                Run a simulation to generate waveform data.
+            </div>
+
+        </section>
+
+        <!-- ================================================= -->
+        <!-- UART PROTOCOL DECODER -->
+        <!-- ================================================= -->
+
+        <section class="panel" id="decoderPanel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">PROTOCOL ANALYSIS</p>
+                    <h2>UART Protocol Decoder</h2>
+                    <p class="description">
+                        Frames decoded from the actual TX waveform using 8N1 timing.
+                    </p>
+                </div>
+
+                <span id="decoderStatus" class="badge neutral">
+                    WAITING
+                </span>
+            </div>
+
+            <div class="decoder-summary">
+
+                <div class="decoder-summary-card">
+                    <span>FRAMES DECODED</span>
+                    <strong id="decoderFrameCount">—</strong>
+                </div>
+
+                <div class="decoder-summary-card">
+                    <span>VALID FRAMES</span>
+                    <strong class="green" id="decoderValidCount">—</strong>
+                </div>
+
+                <div class="decoder-summary-card">
+                    <span>INVALID FRAMES</span>
+                    <strong class="red" id="decoderInvalidCount">—</strong>
+                </div>
+
+            </div>
+
+            <div class="table-wrapper decoder-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>FRAME</th>
+                            <th>START (ns)</th>
+                            <th>DATA BITS (MSB → LSB)</th>
+                            <th>HEX</th>
+                            <th>DECIMAL</th>
+                            <th>ASCII</th>
+                            <th>START</th>
+                            <th>STOP</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="decoderTable">
+                        <tr>
+                            <td colspan="9" class="empty">
+                                Run a simulation to decode UART frames.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="decoderMessage" class="wave-message">
+                The decoder samples the TX line at the centre of each bit.
+            </p>
+
+        </section>
+
+        <!-- ================================================= -->
+        <!-- FUNCTIONAL COVERAGE -->
+        <!-- ================================================= -->
+
+        <section class="panel" id="coveragePanel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">FUNCTIONAL COVERAGE</p>
+                    <h2>Observed Data Coverage</h2>
+                    <p class="description">
+                        Coverage is calculated from frames independently
+                        decoded from the TX waveform.
+                    </p>
+                </div>
+
+                <span id="coverageStatus" class="badge neutral">
+                    WAITING
+                </span>
+            </div>
+
+            <div class="coverage-grid">
+
+                <div class="coverage-metric">
+                    <span>UNIQUE BYTES</span>
+                    <strong id="uniqueBytes">—</strong>
+                </div>
+
+                <div class="coverage-metric">
+                    <span>ZERO BITS</span>
+                    <strong id="zeroBits">—</strong>
+                    <small id="zeroPercent">—</small>
+                </div>
+
+                <div class="coverage-metric">
+                    <span>ONE BITS</span>
+                    <strong id="oneBits">—</strong>
+                    <small id="onePercent">—</small>
+                </div>
+
+                <div class="coverage-metric">
+                    <span>PATTERN BIN COVERAGE</span>
+                    <strong id="patternCoverage">—</strong>
+                    <small id="patternBins">—</small>
+                </div>
+
+            </div>
+
+            <div id="coverageBins" class="coverage-bins">
+                Run a simulation to calculate observed coverage.
+            </div>
+
+            <p class="wave-message">
+                Note: this is data-pattern coverage from the current VCD,
+                not code or toggle coverage.
+            </p>
+
+        </section>
+
+        <!-- CONSOLE -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">SIMULATION LOG</p>
+                    <h2>Console Output</h2>
+                </div>
+            </div>
+
+            <pre id="consoleOutput">Waiting for simulation...</pre>
+
+        </section>
+
+        <!-- HISTORY -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">HISTORY</p>
+                    <h2>Previous Simulations</h2>
+                </div>
+            </div>
+
+            <div class="history-list" id="historyList">
+                No simulation history available.
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        UART Verification Studio · Verilog · Cocotb · Icarus Verilog
+    </footer>
+
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>
